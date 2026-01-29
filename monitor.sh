@@ -33,6 +33,18 @@ get_memory_usage(){
 #         ps -eo pid,user,comm | grep -i "$1" | grep -v "grep" | head -n 5
 #     fi
 # }
+
+#log stats
+log_stats() {
+    local load=$(cat /proc/loadavg | awk '{print $1}')
+    local total_mem=$(grep MemTotal /proc/meminfo | awk '{print $2}')
+    local free_mem=$(grep MemFree /proc/meminfo | awk '{print $2}')
+    local used_mem=$((total_mem - free_mem))
+    local usage_percent=$(( (used_mem * 100) / total_mem ))
+
+    # Format: Timestamp | CPU Load | Mem Usage%
+    echo "$(date '+%Y-%m-%d %H:%M:%S') | CPU: $load | MEM: $usage_percent%" >> system_stats.log
+}
 #List Processes
 
 list_processes() {
@@ -47,6 +59,8 @@ list_processes() {
 
 tput civis #hide cursor
 
+
+trap 'tput cnorm; exit' SIGINT
 while true; do
     # Clear the screen
     tput cup 0 0
@@ -58,12 +72,11 @@ while true; do
     get_memory_usage
     list_processes 
     #search_process "$1"
+    log_stats
     echo "=============================================="
     echo "  [Ctrl+C] to Exit  |  Refreshing every 2s"
     
-    
     tput ed
-    
     sleep 2
 done
 
