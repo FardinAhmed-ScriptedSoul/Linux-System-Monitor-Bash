@@ -15,16 +15,37 @@ get_memory_usage(){
     echo "Memory: $((used_mem / 1024))MB / $((total_mem / 1024))MB"
 }
 
-#main loop
-clear
+#List Processes
 
-while true;do
-    echo "================ System Monitor ================"
-    echo "SYSTEM TIME: $(date)"
-    echo "==============================================="
-    get_cpu_load
-    get_memory_usage
-    echo "==============================================="
+list_processes() {
+    echo -e "\nTop 5 Memory Consuming Processes:"
+    echo -e "\nPID\tUSER\tCOMMAND"
+    echo -e "---\t----\t-------"
+    
+    ps -eo pid,user,comm --sort=-%mem | head -n 6 | tail -n 5
+}
+#main loop
+
+tput civis #hide cursor
+
+while true; do
+    # Clear the screen
+    tput cup 0 0
+    
+    echo "=============================================="
+    echo " SYSTEM MONITOR - $(date)"
+    echo "=============================================="
+    get_cpu_usage
+    get_mem_usage
+    list_processes
+    echo "=============================================="
+    echo "  [Ctrl+C] to Exit  |  Refreshing every 2s"
+    
+    
+    tput ed
+    
     sleep 2
-    clear
 done
+
+
+tput cnorm
